@@ -13,6 +13,7 @@ void game_init(void)
 {
     graphics_init();
     sound_init();
+    input_init();
     level_init(1);
     player_init();
     enemies_init();
