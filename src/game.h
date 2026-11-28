@@ -64,6 +64,9 @@ void burgers_draw(void);
 
 void level_init(uint8_t level);
 uint8_t level_get_current(void);
+uint8_t level_is_platform(uint8_t y);
+uint8_t level_is_ladder(uint8_t x);
+void level_draw(void);
 
 void graphics_init(void);
 void graphics_clear(void);
