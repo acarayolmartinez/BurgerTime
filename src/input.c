@@ -1,11 +1,22 @@
 #include "game.h"
-#include <input.h>
 
 /*
- * Teclado configurable mediante la API de z88dk.
- * Distribucion: O izquierda, P derecha, Q arriba, A abajo, M accion.
+ * API de teclado de z88dk.
+ *
+ * Se declaran aqui las dos funciones usadas para evitar colisiones con
+ * cabeceras input.h ajenas al include path de algunas instalaciones.
+ * Ambas funciones pertenecen a la biblioteca clasica de entrada de z88dk.
  */
-static struct in_UDK keyboard;
+extern unsigned int in_LookupKey(unsigned char key) __z88dk_fastcall;
+extern unsigned int in_KeyPressed(unsigned int scancode) __z88dk_fastcall;
+
+/* Distribucion QAOPM: O izquierda, P derecha, Q arriba, A abajo, M accion. */
+static unsigned int scan_left;
+static unsigned int scan_right;
+static unsigned int scan_up;
+static unsigned int scan_down;
+static unsigned int scan_fire;
+
 static uint8_t key_left;
 static uint8_t key_right;
 static uint8_t key_up;
@@ -14,11 +25,11 @@ static uint8_t key_fire;
 
 void input_init(void)
 {
-    keyboard.left  = in_LookupKey('o');
-    keyboard.right = in_LookupKey('p');
-    keyboard.up    = in_LookupKey('q');
-    keyboard.down  = in_LookupKey('a');
-    keyboard.fire  = in_LookupKey('m');
+    scan_left  = in_LookupKey('o');
+    scan_right = in_LookupKey('p');
+    scan_up    = in_LookupKey('q');
+    scan_down  = in_LookupKey('a');
+    scan_fire  = in_LookupKey('m');
 
     key_left = 0;
     key_right = 0;
@@ -29,15 +40,12 @@ void input_init(void)
 
 void input_update(void)
 {
-    uint8_t keys;
-
-    keys = (uint8_t)in_JoyKeyboard(&keyboard);
-
-    key_left  = (keys & in_LEFT) != 0;
-    key_right = (keys & in_RIGHT) != 0;
-    key_up    = (keys & in_UP) != 0;
-    key_down  = (keys & in_DOWN) != 0;
-    key_fire  = (keys & in_FIRE) != 0;
+    /* in_KeyPressed permite detectar varias teclas simultaneamente. */
+    key_left  = (in_KeyPressed(scan_left) != 0);
+    key_right = (in_KeyPressed(scan_right) != 0);
+    key_up    = (in_KeyPressed(scan_up) != 0);
+    key_down  = (in_KeyPressed(scan_down) != 0);
+    key_fire  = (in_KeyPressed(scan_fire) != 0);
 }
 
 uint8_t input_left(void)  { return key_left; }
