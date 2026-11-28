@@ -41,6 +41,7 @@ void game_update(void);
 void game_draw(void);
 void game_run(void);
 
+void input_init(void);
 void input_update(void);
 uint8_t input_left(void);
 uint8_t input_right(void);
