@@ -51,7 +51,7 @@ void graphics_draw_text(uint8_t x, uint8_t y, const char *text)
             + ((uint16_t)x << 3));
 
         for (row = 0; row < 8; ++row) {
-            *((volatile uint8_t *)(screen_address + row)) = font[font_offset + row];
+            *((volatile uint8_t *)(screen_address + ((uint16_t)row << 8))) = font[font_offset + row];
         }
 
         attributes[(uint16_t)y * SCREEN_WIDTH + x] = 0x07;
