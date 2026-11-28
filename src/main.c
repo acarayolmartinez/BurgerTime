@@ -32,6 +32,7 @@ void game_draw(void)
 {
     graphics_clear();
     /* El orden evita que los elementos del escenario tapen al jugador. */
+    level_draw();
     burgers_draw();
     enemies_draw();
     player_draw();
