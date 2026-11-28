@@ -17,10 +17,10 @@
 static uint8_t read_keyboard(void) __naked
 {
     __asm
-        ld l,0
+        ld l,#0
 
         ; Fila DFFE: P (bit 0), O (bit 1)
-        ld bc,0xdffe
+        ld bc,#0xdffe
         in a,(c)
         bit 1,a
         jr nz, input_no_left
@@ -32,7 +32,7 @@ input_no_left:
 input_no_right:
 
         ; Fila FBFE: Q (bit 0)
-        ld bc,0xfbfe
+        ld bc,#0xfbfe
         in a,(c)
         bit 0,a
         jr nz, input_no_up
@@ -40,7 +40,7 @@ input_no_right:
 input_no_up:
 
         ; Fila FDFE: A (bit 0)
-        ld bc,0xfdfe
+        ld bc,#0xfdfe
         in a,(c)
         bit 0,a
         jr nz, input_no_down
@@ -48,14 +48,14 @@ input_no_up:
 input_no_down:
 
         ; Fila 7FFE: M (bit 2)
-        ld bc,0x7ffe
+        ld bc,#0x7ffe
         in a,(c)
         bit 2,a
         jr nz, input_no_fire
         set 4,l
 input_no_fire:
 
-        ld h,0
+        ld h,#0
         ret
     __endasm;
 }
