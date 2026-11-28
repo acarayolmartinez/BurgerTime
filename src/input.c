@@ -1,21 +1,64 @@
 #include "game.h"
 
 /*
- * API de teclado de z88dk.
+ * Lectura directa de la matriz del teclado del ZX Spectrum.
  *
- * Se declaran aqui las dos funciones usadas para evitar colisiones con
- * cabeceras input.h ajenas al include path de algunas instalaciones.
- * Ambas funciones pertenecen a la biblioteca clasica de entrada de z88dk.
+ * No depende de la biblioteca input de z88dk: se leen los puertos
+ * de teclado con el bit 0 activo en bajo.
+ *
+ * Controles QAOPM:
+ *   O = izquierda, P = derecha, Q = arriba,
+ *   A = abajo, M = accion.
+ *
+ * La funcion naked devuelve en L una mascara:
+ *   bit 0 izquierda, bit 1 derecha, bit 2 arriba,
+ *   bit 3 abajo, bit 4 accion.
  */
-extern unsigned int in_LookupKey(unsigned char key) __z88dk_fastcall;
-extern unsigned int in_KeyPressed(unsigned int scancode) __z88dk_fastcall;
+static uint8_t read_keyboard(void) __naked
+{
+    __asm
+        ld l,#0
 
-/* Distribucion QAOPM: O izquierda, P derecha, Q arriba, A abajo, M accion. */
-static unsigned int scan_left;
-static unsigned int scan_right;
-static unsigned int scan_up;
-static unsigned int scan_down;
-static unsigned int scan_fire;
+        ; Fila DFFE: P (bit 0), O (bit 1)
+        ld bc,#0xdffe
+        in a,(c)
+        bit 1,a
+        jr nz, input_no_left
+        set 0,l
+input_no_left:
+        bit 0,a
+        jr nz, input_no_right
+        set 1,l
+input_no_right:
+
+        ; Fila FBFE: Q (bit 0)
+        ld bc,#0xfbfe
+        in a,(c)
+        bit 0,a
+        jr nz, input_no_up
+        set 2,l
+input_no_up:
+
+        ; Fila FDFE: A (bit 0)
+        ld bc,#0xfdfe
+        in a,(c)
+        bit 0,a
+        jr nz, input_no_down
+        set 3,l
+input_no_down:
+
+        ; Fila 7FFE: M (bit 2)
+        ld bc,#0x7ffe
+        in a,(c)
+        bit 2,a
+        jr nz, input_no_fire
+        set 4,l
+input_no_fire:
+
+        ld h,#0
+        ret
+    __endasm;
+}
 
 static uint8_t key_left;
 static uint8_t key_right;
@@ -25,12 +68,6 @@ static uint8_t key_fire;
 
 void input_init(void)
 {
-    scan_left  = in_LookupKey('o');
-    scan_right = in_LookupKey('p');
-    scan_up    = in_LookupKey('q');
-    scan_down  = in_LookupKey('a');
-    scan_fire  = in_LookupKey('m');
-
     key_left = 0;
     key_right = 0;
     key_up = 0;
@@ -40,12 +77,13 @@ void input_init(void)
 
 void input_update(void)
 {
-    /* in_KeyPressed permite detectar varias teclas simultaneamente. */
-    key_left  = (in_KeyPressed(scan_left) != 0);
-    key_right = (in_KeyPressed(scan_right) != 0);
-    key_up    = (in_KeyPressed(scan_up) != 0);
-    key_down  = (in_KeyPressed(scan_down) != 0);
-    key_fire  = (in_KeyPressed(scan_fire) != 0);
+    uint8_t keys = read_keyboard();
+
+    key_left  = (keys & 0x01) != 0;
+    key_right = (keys & 0x02) != 0;
+    key_up    = (keys & 0x04) != 0;
+    key_down  = (keys & 0x08) != 0;
+    key_fire  = (keys & 0x10) != 0;
 }
 
 uint8_t input_left(void)  { return key_left; }
