@@ -45,13 +45,20 @@ void graphics_draw_text(uint8_t x, uint8_t y, const char *text)
         if (ch < 32 || ch > 127) ch = '?';
 
         font_offset = (uint16_t)(ch - 32) * 8;
+
+        /*
+         * Cada columna de caracteres ocupa un byte, no ocho.
+         * El salto entre scanlines de una misma celda es 0x100
+         * por la organización no lineal de la pantalla del Spectrum.
+         */
         screen_address = (uint16_t)(0x4000
             + (((uint16_t)y & 0x18) << 8)
             + (((uint16_t)y & 0x07) << 5)
-            + ((uint16_t)x << 3));
+            + (uint16_t)x);
 
         for (row = 0; row < 8; ++row) {
-            *((volatile uint8_t *)(screen_address + ((uint16_t)row << 8))) = font[font_offset + row];
+            *((volatile uint8_t *)(screen_address + ((uint16_t)row << 8))) =
+                font[font_offset + row];
         }
 
         attributes[(uint16_t)y * SCREEN_WIDTH + x] = 0x07;
