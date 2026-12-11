@@ -3,7 +3,7 @@
 /*
  * PRUEBA TEMPORAL DE ARRANQUE.
  * No llama al motor, al teclado ni al renderizador.
- * Si esta prueba funciona, debe mostrar toda la pantalla en rojo.
+ * Debe mostrar la pantalla en rojo y dejar Fuse operativo.
  */
 int main(void)
 {
@@ -20,7 +20,13 @@ int main(void)
     }
 
     for (;;) {
-        /* Espera: la pantalla debe permanecer roja. */
+        /*
+         * Espera a la interrupción de vídeo del Spectrum.
+         * Evita un bucle ocupado que pueda hacer parecer bloqueado Fuse.
+         */
+        __asm
+            halt
+        __endasm;
     }
 
     return 0;
